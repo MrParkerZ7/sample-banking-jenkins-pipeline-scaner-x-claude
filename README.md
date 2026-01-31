@@ -26,6 +26,7 @@ This project provides:
 | :package: Grype | Container CVE scanning | Apache-2.0 |
 | :scroll: Syft | SBOM generation | Apache-2.0 |
 | :zap: OWASP ZAP | DAST (Dynamic Analysis) | Apache-2.0 |
+| :bar_chart: SonarQube | Code Quality & Security | LGPL-3.0 |
 
 ---
 
@@ -155,6 +156,7 @@ The `vulnerable-app` contains **intentional security issues** for scanners to de
 | Service | URL | Credentials |
 |---------|-----|-------------|
 | :gear: Jenkins | http://localhost:8080 | (setup wizard) |
+| :bar_chart: SonarQube | http://localhost:9000 | admin / admin |
 | :bank: Vulnerable App | http://localhost:3000 | - |
 | :elephant: PostgreSQL | localhost:5432 | admin / password123 |
 

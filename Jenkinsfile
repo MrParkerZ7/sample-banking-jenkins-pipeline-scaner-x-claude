@@ -17,6 +17,10 @@ pipeline {
         // Docker image
         DOCKER_IMAGE = "${params.DOCKER_IMAGE ?: 'vulnerable-banking-app'}"
         DOCKER_TAG = "${BUILD_NUMBER}"
+
+        // SonarQube
+        SONAR_HOST_URL = "${params.SONAR_HOST_URL ?: 'http://sonarqube:9000'}"
+        SONAR_PROJECT_KEY = "${params.SONAR_PROJECT_KEY ?: 'vulnerable-banking-app'}"
     }
 
     options {
@@ -31,6 +35,9 @@ pipeline {
         string(name: 'DOCKER_IMAGE', defaultValue: 'vulnerable-banking-app', description: 'Docker image name')
         booleanParam(name: 'SKIP_DAST', defaultValue: true, description: 'Skip DAST scan')
         booleanParam(name: 'FULL_SCAN', defaultValue: false, description: 'Run full deep scan')
+        booleanParam(name: 'SKIP_SONAR', defaultValue: false, description: 'Skip SonarQube scan')
+        string(name: 'SONAR_HOST_URL', defaultValue: 'http://sonarqube:9000', description: 'SonarQube server URL')
+        string(name: 'SONAR_PROJECT_KEY', defaultValue: 'vulnerable-banking-app', description: 'SonarQube project key')
     }
 
     stages {
@@ -273,6 +280,44 @@ pipeline {
                         }
                     }
                 }
+
+                //---------------------------------------------------------------
+                // 3.5 SONARQUBE ANALYSIS
+                //---------------------------------------------------------------
+                stage('SonarQube Analysis') {
+                    when {
+                        not { expression { params.SKIP_SONAR } }
+                    }
+                    steps {
+                        script {
+                            sh '''
+                                echo "Running SonarQube analysis..."
+
+                                # Check if SonarQube is reachable
+                                if curl -s -o /dev/null -w "%{http_code}" ${SONAR_HOST_URL}/api/system/status | grep -q "200"; then
+                                    echo "SonarQube is available"
+
+                                    # Run sonar-scanner using Docker
+                                    docker run --rm \
+                                        --network security-pipeline-network \
+                                        -v "$(pwd):/usr/src" \
+                                        -w /usr/src \
+                                        sonarsource/sonar-scanner-cli:latest \
+                                        -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                                        -Dsonar.sources=. \
+                                        -Dsonar.host.url=${SONAR_HOST_URL} \
+                                        -Dsonar.login=admin \
+                                        -Dsonar.password=admin \
+                                        -Dsonar.exclusions=node_modules/**,dist/**,coverage/**,security-reports/**,sbom/** \
+                                        || echo "SonarQube scan completed with warnings"
+                                else
+                                    echo "WARNING: SonarQube is not available at ${SONAR_HOST_URL}"
+                                    echo "Skipping SonarQube analysis"
+                                fi
+                            '''
+                        }
+                    }
+                }
             }
         }
 
@@ -435,12 +480,14 @@ pipeline {
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "scanners": {
     "secrets": "gitleaks",
-    "sast": "semgrep",
+    "sast": ["semgrep", "sonarqube"],
     "sca": "trivy",
     "iac": "checkov",
     "container": ["trivy", "grype"],
-    "sbom": "syft"
+    "sbom": "syft",
+    "code_quality": "sonarqube"
   },
+  "sonarqube_url": "${SONAR_HOST_URL}/dashboard?id=${SONAR_PROJECT_KEY}",
   "status": "completed"
 }
 EOF
