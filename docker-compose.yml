@@ -82,7 +82,7 @@ services:
 
   # SonarQube for code quality and security analysis
   sonarqube:
-    image: sonarqube:lts-community
+    image: sonarqube:community
     container_name: sonarqube
     restart: unless-stopped
     ports:
