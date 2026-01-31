@@ -1,0 +1,57 @@
+# Core pipeline plugins
+workflow-aggregator:latest
+pipeline-stage-view:latest
+pipeline-graph-view:latest
+
+# Git integration
+git:latest
+github:latest
+github-branch-source:latest
+
+# Docker integration
+docker-plugin:latest
+docker-workflow:latest
+docker-commons:latest
+
+# Credentials management
+credentials:latest
+credentials-binding:latest
+plain-credentials:latest
+
+# Configuration as Code
+configuration-as-code:latest
+
+# Build utilities
+timestamper:latest
+ws-cleanup:latest
+build-timeout:latest
+
+# HTML Publisher (for security reports)
+htmlpublisher:latest
+
+# Warnings Next Generation (for parsing scan results)
+warnings-ng:latest
+
+# JUnit (for test results)
+junit:latest
+
+# Matrix authorization (security)
+matrix-auth:latest
+
+# Blue Ocean UI (modern interface)
+blueocean:latest
+
+# Slack notifications (optional)
+slack:latest
+
+# Job DSL (for programmatic job creation)
+job-dsl:latest
+
+# Parameterized builds
+parameterized-scheduler:latest
+
+# Rebuild plugin
+rebuild:latest
+
+# AnsiColor (for colored console output)
+ansicolor:latest

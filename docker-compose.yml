@@ -1,0 +1,94 @@
+services:
+  jenkins:
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    container_name: jenkins-security
+    restart: unless-stopped
+    privileged: true
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./vulnerable-app:/var/jenkins_home/workspace/vulnerable-app
+      - ./Jenkinsfile:/var/jenkins_home/workspace/vulnerable-app/Jenkinsfile
+    environment:
+      - JENKINS_ADMIN_ID=admin
+      - JENKINS_ADMIN_PASSWORD=admin
+      - JAVA_OPTS=-Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+    networks:
+      - security-pipeline
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Sample vulnerable app for DAST testing
+  vulnerable-app:
+    build:
+      context: ./vulnerable-app
+      dockerfile: Dockerfile
+    container_name: vulnerable-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_URL=postgres://admin:password123@db:5432/bankingdb
+    depends_on:
+      - db
+    networks:
+      - security-pipeline
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Database for vulnerable app
+  db:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password123
+      - POSTGRES_DB=bankingdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./vulnerable-app/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - security-pipeline
+
+  # OWASP ZAP for DAST (on-demand)
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    container_name: owasp-zap
+    command: sleep infinity
+    volumes:
+      - zap_reports:/zap/wrk
+    networks:
+      - security-pipeline
+    profiles:
+      - dast
+
+volumes:
+  jenkins_home:
+    name: jenkins-security-home
+  postgres_data:
+    name: postgres-security-data
+  zap_reports:
+    name: zap-security-reports
+
+networks:
+  security-pipeline:
+    name: security-pipeline-network
+    driver: bridge

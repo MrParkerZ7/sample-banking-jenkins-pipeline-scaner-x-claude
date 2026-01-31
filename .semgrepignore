@@ -1,0 +1,23 @@
+# Semgrep ignore patterns
+
+# Ignore test files
+*_test.ts
+*_test.js
+*.spec.ts
+*.spec.js
+test/
+tests/
+__tests__/
+
+# Ignore vendor/dependencies
+node_modules/
+vendor/
+dist/
+
+# Ignore generated files
+*.generated.ts
+*.d.ts
+
+# Ignore documentation
+docs/
+*.md

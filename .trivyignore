@@ -1,0 +1,8 @@
+# Trivy ignore file
+# Add CVE IDs to ignore known false positives or accepted risks
+
+# Example: CVE-2023-XXXXX
+# CVE-2023-12345
+
+# Test dependencies that are not shipped to production
+# CVE-2022-XXXXX

@@ -1,0 +1,9 @@
+# Gitleaks ignore file
+# Format: <commit-hash>:<file-path>:<rule-id>
+# Or just the fingerprint from the report
+
+# Ignore test fixtures with fake credentials
+# test/fixtures/fake-api-key.txt
+
+# Known safe patterns (document why each is safe)
+# abc123:src/config/test.ts:generic-api-key
